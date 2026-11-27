@@ -1,5 +1,8 @@
 FROM php:8.3-apache
 
+RUN (getent group 1000 || groupadd --gid 1000 render-secrets) \
+    && usermod --append --groups 1000 www-data
+
 RUN docker-php-ext-install pdo_mysql
 
 WORKDIR /var/www/html

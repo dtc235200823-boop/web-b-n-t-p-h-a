@@ -2,4 +2,5 @@
 .gitignore
 .env
 .env.*
+mysql-ca.pem
 README.md
