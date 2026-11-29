@@ -34,8 +34,8 @@ function ensureAdminAccount(PDO $pdo): void
     $admin = $stmt->fetch();
 
     if (!$admin) {
-        $stmt = $pdo->prepare('INSERT INTO users (name, email, password, role, is_active) VALUES (?, ?, ?, "admin", 1)');
-        $stmt->execute(['Admin', $adminEmail, password_hash($adminPassword, PASSWORD_DEFAULT)]);
+        $stmt = $pdo->prepare('INSERT INTO users (name, email, password, role, is_active) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute(['Admin', $adminEmail, password_hash($adminPassword, PASSWORD_DEFAULT), 'admin', 1]);
         return;
     }
 
@@ -129,9 +129,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash'] = 'Vui lòng nhập tên, email hợp lệ và mật khẩu từ 8 ký tự.';
                 redirect('?page=register');
             }
-            $stmt = $pdo->prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, "customer")');
+            $stmt = $pdo->prepare('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)');
             try {
-                $stmt->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+                $stmt->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT), 'customer']);
             } catch (PDOException $error) {
                 if ($error->getCode() === '23000') {
                     $_SESSION['flash'] = 'Email này đã được đăng ký.';
@@ -213,8 +213,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $lines[] = [$product, (int) $quantity];
                     $total += (float) $product['price'] * (int) $quantity;
                 }
-                $stmt = $pdo->prepare('INSERT INTO orders (user_id, total_amount, shipping_address, phone, status) VALUES (?, ?, ?, ?, "pending")');
-                $stmt->execute([$user['id'], $total, $address, $phone]);
+                $stmt = $pdo->prepare('INSERT INTO orders (user_id, total_amount, shipping_address, phone, status) VALUES (?, ?, ?, ?, ?)');
+                $stmt->execute([$user['id'], $total, $address, $phone, 'pending']);
                 $orderId = (int) $pdo->lastInsertId();
                 $detail = $pdo->prepare('INSERT INTO order_details (order_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
                 $reduceStock = $pdo->prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
@@ -222,8 +222,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $detail->execute([$orderId, $product['id'], $quantity, $product['price']]);
                     $reduceStock->execute([$quantity, $product['id']]);
                 }
-                $payment = $pdo->prepare('INSERT INTO payments (order_id, method, status) VALUES (?, ?, "pending")');
-                $payment->execute([$orderId, $paymentMethod]);
+                $payment = $pdo->prepare('INSERT INTO payments (order_id, method, status) VALUES (?, ?, ?)');
+                $payment->execute([$orderId, $paymentMethod, 'pending']);
                 $pdo->commit();
             } catch (Throwable $error) {
                 $pdo->rollBack();
@@ -241,8 +241,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user = requireLogin();
             $orderId = (int) ($_POST['order_id'] ?? 0);
             $pdo->beginTransaction();
-            $stmt = $pdo->prepare('UPDATE orders SET status = "cancelled" WHERE id = ? AND user_id = ? AND status = "pending"');
-            $stmt->execute([$orderId, $user['id']]);
+            $stmt = $pdo->prepare('UPDATE orders SET status = ? WHERE id = ? AND user_id = ? AND status = ?');
+            $stmt->execute(['cancelled', $orderId, $user['id'], 'pending']);
             if ($stmt->rowCount()) {
                 $stmt = $pdo->prepare('UPDATE products p JOIN order_details d ON d.product_id = p.id SET p.stock = p.stock + d.quantity WHERE d.order_id = ?');
                 $stmt->execute([$orderId]);
@@ -313,8 +313,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             requireAdmin();
             $userId = (int) ($_POST['user_id'] ?? 0);
             $active = (int) ($_POST['is_active'] ?? 0) === 1 ? 1 : 0;
-            $stmt = $pdo->prepare('UPDATE users SET is_active = ? WHERE id = ? AND role = "customer"');
-            $stmt->execute([$active, $userId]);
+            $stmt = $pdo->prepare('UPDATE users SET is_active = ? WHERE id = ? AND role = ?');
+            $stmt->execute([$active, $userId, 'customer']);
             $_SESSION['flash'] = 'Đã cập nhật trạng thái tài khoản khách hàng.';
             redirect('?page=admin');
 
@@ -487,12 +487,12 @@ $featuredProducts = $pdo->query($productQuery . ' ORDER BY p.created_at DESC LIM
     $stats = [
         'products' => (int) $pdo->query('SELECT COUNT(*) FROM products WHERE is_active=1')->fetchColumn(),
         'orders' => (int) $pdo->query('SELECT COUNT(*) FROM orders')->fetchColumn(),
-        'customers' => (int) $pdo->query('SELECT COUNT(*) FROM users WHERE role="customer"')->fetchColumn(),
-        'revenue' => (float) $pdo->query('SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE status="completed"')->fetchColumn(),
+        'customers' => (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role='customer'")->fetchColumn(),
+        'revenue' => (float) $pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM orders WHERE status='completed'")->fetchColumn(),
     ];
     $products = $pdo->query('SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC')->fetchAll();
     $orders = $pdo->query('SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 20')->fetchAll();
-    $customers = $pdo->query('SELECT id, name, email, is_active, created_at FROM users WHERE role="customer" ORDER BY created_at DESC LIMIT 50')->fetchAll();
+    $customers = $pdo->query("SELECT id, name, email, is_active, created_at FROM users WHERE role='customer' ORDER BY created_at DESC LIMIT 50")->fetchAll();
     $editProduct = null;
     if (!empty($_GET['edit'])) {
         $stmt = $pdo->prepare('SELECT * FROM products WHERE id=?');
