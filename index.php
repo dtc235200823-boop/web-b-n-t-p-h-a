@@ -24,6 +24,46 @@ $pdo = new PDO(
     $pdoOptions
 );
 
+function ensureAdminAccount(PDO $pdo): void
+{
+    $adminEmail = 'admin@cloudshop.local';
+    $adminPassword = 'anhemmot';
+
+    $stmt = $pdo->prepare('SELECT id, password FROM users WHERE email = ? LIMIT 1');
+    $stmt->execute([$adminEmail]);
+    $admin = $stmt->fetch();
+
+    if (!$admin) {
+        $stmt = $pdo->prepare('INSERT INTO users (name, email, password, role, is_active) VALUES (?, ?, ?, "admin", 1)');
+        $stmt->execute(['Admin', $adminEmail, password_hash($adminPassword, PASSWORD_DEFAULT)]);
+        return;
+    }
+
+    $updates = [
+        'role' => 'admin',
+        'is_active' => 1,
+    ];
+    if (!password_verify($adminPassword, $admin['password'])) {
+        $updates['password'] = password_hash($adminPassword, PASSWORD_DEFAULT);
+    }
+
+    $fields = 'name = :name, role = :role, is_active = :is_active';
+    $params = [
+        ':name' => 'Admin',
+        ':role' => $updates['role'],
+        ':is_active' => $updates['is_active'],
+    ];
+    if (isset($updates['password'])) {
+        $fields .= ', password = :password';
+        $params[':password'] = $updates['password'];
+    }
+    $params[':id'] = (int) $admin['id'];
+    $stmt = $pdo->prepare("UPDATE users SET {$fields} WHERE id = :id");
+    $stmt->execute($params);
+}
+
+ensureAdminAccount($pdo);
+
 $_SESSION['cart'] ??= [];
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 

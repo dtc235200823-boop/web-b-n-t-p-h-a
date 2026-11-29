@@ -17,6 +17,11 @@ Yêu cầu PHP 8.1+ (PDO MySQL) và MySQL 8+.
    UPDATE users SET role = 'admin' WHERE email = 'email-cua-ban@example.com';
    ```
 
+Tài khoản admin được khởi tạo tự động khi ứng dụng kết nối database:
+
+- Email: `admin@cloudshop.local`
+- Mật khẩu: `anhemmot`
+
 ## Đưa code lên GitHub (Windows PowerShell)
 
 Tạo một repository **trống** trên GitHub (không khởi tạo README/license), sau đó chạy tại thư mục dự án:
