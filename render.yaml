@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: cloudshop
+    name: song-shop
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile

@@ -1,4 +1,4 @@
-# CloudShop
+# Sóng Shop
 
 MVP website thương mại điện tử bằng PHP, MySQL, HTML/CSS và Bootstrap. Có trang chủ, tìm kiếm/lọc và chi tiết sản phẩm, giỏ hàng, đăng ký/đăng nhập, đặt hàng, lịch sử/hủy đơn và trang quản trị sản phẩm, danh mục, khách hàng, đơn hàng.
 
@@ -17,7 +17,7 @@ Yêu cầu PHP 8.1+ (PDO MySQL) và MySQL 8+.
    UPDATE users SET role = 'admin' WHERE email = 'email-cua-ban@example.com';
    ```
 
-Tài khoản admin được khởi tạo tự động khi ứng dụng kết nối database:
+Tài khoản admin được khởi tạo tự động khi ứng dụng kết nối database. Email admin và tên database `cloudshop` được giữ nguyên để tương thích với cấu hình hiện tại:
 
 - Email: `admin@cloudshop.local`
 - Mật khẩu: `anhemmot`
@@ -30,7 +30,7 @@ Tạo một repository **trống** trên GitHub (không khởi tạo README/lice
 cd "D:\CNTT K22B\dien toan dam may"
 git init
 git add .
-git commit -m "Initial CloudShop"
+git commit -m "Initial Song Shop"
 git branch -M main
 git remote add origin https://github.com/<ten-tai-khoan>/<ten-repository>.git
 git push -u origin main
@@ -45,7 +45,7 @@ Render chạy ứng dụng PHP này bằng Dockerfile. Cần có một **MySQL d
 1. Tạo MySQL database ở nhà cung cấp bạn chọn. Ghi lại host, port, tên database, username, password và CA certificate nếu dịch vụ yêu cầu TLS.
 2. Mở `database.sql` trong công cụ SQL của nhà cung cấp. Chọn database đã tạo, bỏ qua hai dòng đầu (`CREATE DATABASE` và `USE cloudshop;`), rồi chạy phần tạo bảng và dữ liệu mẫu.
 3. Đẩy các file `Dockerfile` và `render.yaml` lên GitHub cùng mã nguồn.
-4. Trên Render, chọn **New → Blueprint**, kết nối GitHub, chọn repository CloudShop rồi triển khai. Render đọc `render.yaml` và yêu cầu nhập các biến:
+4. Trên Render, chọn **New → Blueprint**, kết nối GitHub, chọn repository Sóng Shop rồi triển khai. Render đọc `render.yaml` và yêu cầu nhập các biến:
    - `DB_HOST`: hostname MySQL
    - `DB_PORT`: cổng MySQL do nhà cung cấp cấp
    - `DB_NAME`: tên database
